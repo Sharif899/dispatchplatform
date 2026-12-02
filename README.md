@@ -1,8 +1,8 @@
 # Dispatch Platform
 
-## Honest Header
+Dispatch and fleet tracking for Halvorsen Freight Systems, built to replace a 15 year old .NET monolith.
 
-This is client work, built for a colleague from the specification in his start package. He sent me the brief, and I built the platform. I am his senior, he trusts me with the work, and that is why he sends it to me. No Halvorsen credentials were used. The data in this repo is staging and test data: the simulated fleet the brief specifies for staging, and a small test fixture for the migration tooling, labeled where it appears. This repo now holds the foundation, the auth module, the GPS ingestion service, the loads service, the driver API, the auto matching engine, the EDI and billing integrations, the data migration tooling, the dispatcher dashboard, and the pilot and rollout runbooks. All 12 deliverables are present.
+The repo ships with staging data: a simulated fleet of 8,000 trucks for the staging environment and a small test fixture for the migration tooling, both labeled where they appear.
 
 ## What It Is
 
