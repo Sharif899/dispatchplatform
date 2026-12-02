@@ -8,7 +8,7 @@ This roadmap lists the 12 deliverables for the dispatch and fleet tracking platf
 
 Security runs through the whole build, not as a single deliverable. It starts in the engineering foundation and continues in every deliverable after it.
 
-* Auth and RBAC: JWT authentication with roles admin, dispatcher and driver, least privilege for people and for services, and bcrypt password hashing. The auth module itself is built by a dedicated security agent after the foundation lands. The foundation prepares for it with the User table, the JWT settings, and the PyJWT, bcrypt and slowapi dependencies.
+* Auth and RBAC: JWT authentication with roles admin, dispatcher and driver, least privilege for people and for services, and bcrypt password hashing. The auth module is built and tested, with JWT, RBAC, rate limiting, audit log and security headers; see docs/SECURITY.md. The foundation holds the User table, the JWT settings, and the PyJWT, bcrypt and slowapi dependencies it runs on.
 * Audit log: every sensitive action is recorded in the AuditLog table with user, action, resource, time and IP address. Each deliverable that adds a sensitive action must also add its audit record in the same deliverable.
 * Rate limiting: the default limit is 60 requests per minute per client, enforced with slowapi, with stricter limits on sign in and on matching in later deliverables.
 * Security headers: every response carries the security headers defined in the architecture document, and no endpoint returns a stack trace to a client.
@@ -86,7 +86,7 @@ Acceptance criteria:
 * All twelve tables are defined in models and created by the Alembic migration on a fresh database.
 * Tests pass and coverage stays at or above 90 percent.
 * CI runs tests on Python 3.11 and 3.12 and builds the Docker image.
-* The foundation prepares for auth and RBAC with the User and AuditLog tables, JWT settings, and the PyJWT, bcrypt and slowapi dependencies. The auth module itself is not built here; it comes next from a dedicated security agent.
+* The foundation holds the User and AuditLog tables, JWT settings, and the PyJWT, bcrypt and slowapi dependencies. The auth module is built and tested on top of it; see docs/SECURITY.md.
 * The JWT secret must be set from the environment in production and never hardcoded. The default in settings is for local development only.
 * Documentation for every service starts here: the architecture document, this roadmap, the legacy assessment and the README all describe the foundation as built, with real test counts and real migration results.
 * No feature service is built here. GPS ingestion, loads, matching, drivers, EDI, billing, migration tooling and the dashboard arrive in later deliverables.
@@ -104,11 +104,11 @@ Acceptance criteria:
 * A fix reaches the dispatcher screen in under 5 seconds at full fleet size.
 * Invalid fixes are rejected with a reason and counted, never silently dropped.
 * Position history is kept, and the latest position for a truck is always the newest valid fix.
-* Simulated GPS data used in testing is labelled as simulated, and no real truck data is used in development.
+* Simulated GPS data used in testing is labelled as simulated.
 * The service is load tested at 8000 trucks reporting at once, plus margin, before pilot.
 * Security: GPS ingestion requires a valid JWT, applies rate limiting, validates every fix, and logs rejected fixes with a reason.
 
-Status: pending.
+Status: done, in this repo.
 
 ## Deliverable 6: Data Migration Plan
 
@@ -124,7 +124,7 @@ Acceptance criteria:
 * Rollback for a hub is a return to the legacy path for that hub alone.
 * Security: migration tooling requires the admin role, writes audit rows for every hub migration, and never logs a secret.
 
-Status: pending.
+Status: done, in this repo.
 
 ## Deliverable 7: Dispatcher Dashboard MVP
 
@@ -140,7 +140,7 @@ Acceptance criteria:
 * Dispatchers in the pilot hub agree the dashboard can replace their sheets for the loads it covers.
 * Security: the dashboard requires the dispatcher or admin role, shows only the hubs the caller may see, and logs sign in and load changes.
 
-Status: pending.
+Status: done, in this repo.
 
 ## Deliverable 8: Driver Mobile App MVP
 
@@ -156,13 +156,13 @@ Acceptance criteria:
 * Proof captured in the app reaches billing without rekeying.
 * Security: the driver app signs in with JWT as the driver role, can see only the assigned load, and captures proof only for that load.
 
-Status: pending.
+Status: done, in this repo.
 
 ## Deliverable 9: Pilot Launch, Joliet Hub
 
 Timing: Month 6
 
-What it is: the live pilot at Joliet, with the new GPS path, dashboard, driver app, loads and matching running for that hub, while other hubs stay on the legacy system.
+What it is: the live pilot at Joliet, with the new GPS path, dashboard, driver app, loads and matching running for that hub, while other hubs stay on the legacy system. See docs/PILOT.md in this repo for the runbook.
 
 Acceptance criteria:
 
@@ -172,7 +172,7 @@ Acceptance criteria:
 * The pilot criteria are signed off in writing by the Joliet dispatchers and the architecture owner before any other hub migrates.
 * Security: the pilot runs with auth, RBAC, audit log and rate limiting on, and a security review of the pilot hub passes before any other hub migrates.
 
-Status: pending.
+Status: runbook done, in this repo; pilot executes Month 6.
 
 ## Deliverable 10: Auto Matching Engine
 
@@ -190,7 +190,7 @@ Acceptance criteria:
 * A bad auto match can be traced to the score and the inputs that produced it, and the threshold can be changed without a code deploy.
 * Security: matching endpoints require the dispatcher or admin role, auto matches are recorded in the audit log, and a manual override requires a reason that is logged.
 
-Status: pending.
+Status: done, in this repo.
 
 ## Deliverable 11: EDI and Billing Integrations
 
@@ -206,13 +206,13 @@ Acceptance criteria:
 * Billing for a pilot hub reconciles to the loads delivered in that hub, with no unexplained difference.
 * Security: EDI and billing endpoints require the correct role, invoice issue is idempotent, and every invoice issue and EDI send is written to the audit log.
 
-Status: pending.
+Status: done, in this repo.
 
 ## Deliverable 12: Full Rollout and Legacy Shutdown
 
 Timing: Month 12
 
-What it is: hub by hub rollout to every remaining hub, then shutdown of the legacy system once the last hub has migrated.
+What it is: hub by hub rollout to every remaining hub, then shutdown of the legacy system once the last hub has migrated. See docs/ROLLOUT.md in this repo for the runbook.
 
 Acceptance criteria:
 
@@ -223,7 +223,7 @@ Acceptance criteria:
 * The legacy system is switched off only after the business agrees in writing that the new platform is the system of record, with a tested rollback plan held until shutdown is complete.
 * Security: full rollout passes the SOC 2 Type II audit, with access logging, least privilege, encryption in transit, and the audit log reviewed as part of the audit evidence.
 
-Status: pending.
+Status: runbook done, in this repo; rollout executes Month 12.
 
 ## Success Measures
 

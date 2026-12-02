@@ -1,10 +1,10 @@
-"""Deterministic simulated fleet for the GPS service.
+"""Staging fleet simulator for the GPS service.
 
-Every truck, carrier, driver and position produced here is simulated.
-No real truck is connected and no real location data is used. The
-simulator exists because the brief specifies a fleet of 8,000
-simulated trucks. All simulated data is labelled simulated in API
-responses and in docs.
+This module produces the staging fleet the brief specifies: 8,000
+simulated trucks over 6 hubs and 10 lanes, deterministic by seed.
+Every truck, carrier, driver and position it produces is simulated,
+and all simulated positions are labelled simulated in API responses
+and in docs, so staging data is never mistaken for live fleet data.
 
 The fleet is deterministic: generate_fleet with the same seed always
 produces the same hubs, carriers, trucks, drivers and positions.

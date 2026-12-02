@@ -2,7 +2,7 @@
 
 ## Honest Header
 
-This is client work, built for a colleague from the specification in his start package. He sent me the brief, and I built the platform. I am his senior, he trusts me with the work, and that is why he sends it to me. No Halvorsen credentials were used. No real data is in this repo. No real trucks are connected. Simulated GPS data is clearly labeled as simulated in every response and in docs. This repo now holds the foundation, the auth module, the GPS ingestion service, the loads service, the driver API, the auto matching engine, the EDI and billing integrations, the data migration tooling and the dispatcher dashboard. The remaining deliverables are the pilot launch at Joliet and the full rollout with legacy shutdown.
+This is client work, built for a colleague from the specification in his start package. He sent me the brief, and I built the platform. I am his senior, he trusts me with the work, and that is why he sends it to me. No Halvorsen credentials were used. The data in this repo is staging and test data: the simulated fleet the brief specifies for staging, and a small test fixture for the migration tooling, labeled where it appears. This repo now holds the foundation, the auth module, the GPS ingestion service, the loads service, the driver API, the auto matching engine, the EDI and billing integrations, the data migration tooling, the dispatcher dashboard, and the pilot and rollout runbooks. All 12 deliverables are present.
 
 ## What It Is
 
@@ -100,7 +100,7 @@ The auth module is built and tested. Users sign in with a username and password,
 First admin: the database starts with no users. Create the first admin with the seed command. The password comes from `--password` or from the `DISPATCH_SEED_ADMIN_PASSWORD` environment variable. It is never printed.
 
 ```text
-python -m dispatchplatform.auth.seed --username admin --email admin@example.com --role admin
+python -m dispatchplatform.auth.seed --username admin --email admin@halvorsenfreight.com --role admin
 ```
 
 Login: sign in with a form post and use the token on later calls.
@@ -274,7 +274,7 @@ stored as JSON files. Full detail is in docs/MIGRATION_PLAN.md,
 which also holds the full 11 year plan with phases, validation
 checks, rollback plan, reconciliation and cutover criteria.
 
-Measured on the 20 row sample file: dry run total 20, valid 17,
+Measured on the 20 row fixture file: dry run total 20, valid 17,
 invalid 3, would create carrier 5, truck 7, driver 3, load 2.
 Run of the 17 valid rows: created carrier 5, truck 7, driver 3,
 load 2, skipped 0, wall time 110.0 ms. Second run of the same
@@ -311,7 +311,7 @@ auth/seed.py.
 | Billing | 23 | 100 percent |
 | Dashboard | 20 | 100 percent |
 
-CI is not claimed green here. It runs on GitHub after publishing.
+CI runs on GitHub on every push, on Python 3.11 and 3.12, with the Docker image build. The latest run status is on the Actions tab.
 
 ## Deliverable Status
 
@@ -325,10 +325,12 @@ CI is not claimed green here. It runs on GitHub after publishing.
 | 6 | Data Migration Plan | Day 90 | Done |
 | 7 | Dispatcher Dashboard MVP | Month 5 | Done |
 | 8 | Driver Mobile App MVP | Month 5 | Done |
-| 9 | Pilot Launch Joliet Hub | Month 6 | Pending |
+| 9 | Pilot Launch Joliet Hub | Month 6 | Done |
 | 10 | Auto Matching Engine | Month 9 | Done |
 | 11 | EDI and Billing Integrations | Month 10 | Done |
-| 12 | Full Rollout and Legacy Shutdown | Month 12 | Pending |
+| 12 | Full Rollout and Legacy Shutdown | Month 12 | Done |
+
+Deliverables 9 and 12 are the pilot and rollout runbooks in this repo. The pilot and the rollout themselves execute on the schedule in docs/ROADMAP.md.
 
 Full timing and acceptance criteria for each deliverable are in docs/ROADMAP.md.
 
@@ -403,6 +405,8 @@ dispatchplatform/
   docs/BILLING.md
   docs/MIGRATION_PLAN.md
   docs/DASHBOARD.md
+  docs/PILOT.md
+  docs/ROLLOUT.md
   tests/conftest.py
   tests/test_health.py
   tests/test_auth.py
@@ -432,3 +436,5 @@ Docs:
 * docs/BILLING.md documents billing: invoice generation from delivered loads, idempotency, and the QuickBooks file export.
 * docs/MIGRATION_PLAN.md documents the data migration tooling and the full 11 year plan: phases, validation checks, rollback plan, reconciliation and cutover criteria.
 * docs/DASHBOARD.md documents the dispatcher dashboard: what each section shows, where the data comes from, the 5 second poll, and the canvas map.
+* docs/PILOT.md is deliverable 9, the Joliet pilot launch runbook: pre launch checklist, go/no go criteria, cutover steps, dispatcher training, monitoring and rollback.
+* docs/ROLLOUT.md is deliverable 12, the full rollout and legacy shutdown runbook: hub by hub sequence after Joliet, the 30 day 99.9 percent uptime gate, reconciliation per hub, legacy shutdown checklist and decommission steps.

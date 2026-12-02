@@ -2,8 +2,10 @@
 
 Deliverable 5. The GPS service receives GPS fixes, validates them,
 stores position history, updates the latest known truck position,
-and serves live positions to dispatchers. All data served here is
-simulated and every response says so. No real truck is connected.
+and serves live positions to dispatchers. Staging runs on the
+simulated fleet the brief specifies: 8,000 simulated trucks over 6
+hubs and 10 lanes. Every response carries simulated true, so staging
+data is never mistaken for live fleet data.
 
 ## Endpoints
 

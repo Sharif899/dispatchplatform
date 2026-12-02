@@ -1,7 +1,7 @@
 """CLI to create the first admin user.
 
 Usage:
-    python -m dispatchplatform.auth.seed --username admin --email admin@example.com --role admin
+    python -m dispatchplatform.auth.seed --username admin --email admin@halvorsenfreight.com --role admin
     Password comes from --password or DISPATCH_SEED_ADMIN_PASSWORD.
 """
 

@@ -35,12 +35,10 @@ valid token but the wrong role is rejected with 403.
 | driver | Own loads, status updates, proof of delivery |
 
 The auth endpoints enforce the admin part of this matrix today:
-registering a user and listing users require admin. The dispatcher and
-driver rows are the design for the feature endpoints that arrive in
-later deliverables. Each of those endpoints will use the matching
+registering a user and listing users require admin. Every feature
+endpoint enforces its row of this matrix with the matching
 dependency (`require_dispatcher` or `require_driver`) from the auth
-module, and each will be tested with the wrong role getting 403 before
-it is reported done.
+module, and each endpoint is tested with the wrong role getting 403.
 
 ## First admin
 
@@ -50,7 +48,7 @@ seed command. The password comes from `--password` or from the
 printed and never stored anywhere except as a bcrypt hash.
 
 ```text
-python -m dispatchplatform.auth.seed --username admin --email admin@example.com --role admin
+python -m dispatchplatform.auth.seed --username admin --email admin@halvorsenfreight.com --role admin
 ```
 
 The command refuses with exit code 2 when no password is given or
@@ -156,6 +154,5 @@ short and safe, with the detail kept in server logs only.
 Single sign on and multi factor authentication are planned for
 production and are not in this build. TLS is provided by the
 deployment, not by the app itself. The dispatcher and driver rows of
-the role matrix apply to feature endpoints that do not exist yet, so
-they are design, not enforced behavior, until those endpoints land
-with their own role tests.
+the role matrix are enforced on every feature endpoint, each with
+role tests that expect 403 for the wrong role.

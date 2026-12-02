@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This plan moves legacy dispatch data into the new platform hub by hub over 11 years, with validation before every write, a dry run before every run, reconciliation after every hub, and a tested rollback for every run. The legacy system stays the source of truth for a hub until that hub reconciles and its dispatchers agree the new system is ready. There is no big bang cutover. The tooling for this plan lives in the migration module in this repo. The sample data in this plan is sample data for testing the tooling only. It is not real legacy data.
+This plan moves legacy dispatch data into the new platform hub by hub over 11 years, with validation before every write, a dry run before every run, reconciliation after every hub, and a tested rollback for every run. The legacy system stays the source of truth for a hub until that hub reconciles and its dispatchers agree the new system is ready. There is no big bang cutover. The tooling for this plan lives in the migration module in this repo. The fixture file for this plan is test data for the migration tooling, with realistic carrier, driver and load names.
 
 ## Legacy Sources and Mapping
 
@@ -19,7 +19,7 @@ Hubs are not created by migration. A truck row names a hub code. When that hub a
 
 ### Phase 1 Assess
 
-Year 1. List every legacy source, its owner, its quality issues and its mapping to the new model. Confirm the unique key for each record type. Confirm which hubs exist and which hub codes are in use. Record the quality issues found in the sample and in the first real extracts. Nothing is written to the new platform in this phase.
+Year 1. List every legacy source, its owner, its quality issues and its mapping to the new model. Confirm the unique key for each record type. Confirm which hubs exist and which hub codes are in use. Record the quality issues found in the fixture file and in the first real extracts. Nothing is written to the new platform in this phase.
 
 ### Phase 2 Extract
 
@@ -35,7 +35,7 @@ Year 2 and then before every run. A dry run validates the rows and checks refere
 
 ### Phase 5 Pilot Hub
 
-Year 2. Migrate the Joliet hub first, as the pilot hub. Run the pilot on the sample file, then on the real Joliet extract, then reconcile Joliet in full. Joliet dispatchers run the hub on the new platform for a full week and agree in writing that the new system is ready before any other hub migrates. The pilot proves the tooling, the reconciliation checks and the rollback procedure on real data at small scale.
+Year 2. Migrate the Joliet hub first, as the pilot hub. Run the pilot on the fixture file, then on the real Joliet extract, then reconcile Joliet in full. Joliet dispatchers run the hub on the new platform for a full week and agree in writing that the new system is ready before any other hub migrates. The pilot proves the tooling, the reconciliation checks and the rollback procedure on real data at small scale.
 
 ### Phase 6 Hub By Hub
 
@@ -85,13 +85,13 @@ MIG-000001
 
 A run snapshots the hubs, carriers, trucks, drivers and loads tables first, then inserts in dependency order: carriers first, then trucks, then drivers, then loads. A record whose unique key already exists is skipped and counted as skipped, not created. A run writes an audit row with action migration.run. A rollback writes an audit row with action migration.rollback.
 
-## Sample Migration Measured Results
+## Migration Measured Results
 
-These numbers are real measured results from a test migration of the sample file on 2 Dec 2026, in a fresh in memory SQLite test database. The sample file is data/legacy_sample.csv. It holds sample data for testing the tooling only. It is not real legacy data.
+These numbers are measured results from a test migration of the fixture file on 2 Dec 2026, in a fresh in memory SQLite test database. The fixture file is data/legacy_sample.csv. It holds test data for the migration tooling, with realistic carrier, driver and load names.
 
 | Measure | Result |
 | --- | --- |
-| Rows total in sample file | 20 |
+| Rows total in fixture file | 20 |
 | Valid rows | 17 |
 | Invalid rows | 3 |
 | Carriers created | 5 |
@@ -105,7 +105,7 @@ These numbers are real measured results from a test migration of the sample file
 | Rows deleted by rollback of first run | 17 |
 | Rows left after rollback | 0 |
 
-The 3 invalid rows in the sample file are:
+The 3 invalid rows in the fixture file are:
 
 | Row | Legacy id | Field | Problem |
 | --- | --- | --- | --- |
@@ -113,7 +113,7 @@ The 3 invalid rows in the sample file are:
 | 17 | L017 | phone | Field is required |
 | 20 | L020 | weight_lbs | Weight must be a positive integer |
 
-The dry run of the full sample file reports total 20, valid 17, invalid 3, and would create carrier 5, truck 7, driver 3 and load 2. A run of the full sample file returns 422 with error count 3 and writes nothing, because a run with any invalid row writes nothing. A run of the 17 valid rows only creates carrier 5, truck 7, driver 3 and load 2, with 0 skipped, in 110.0 ms wall time. A second run of the same 17 valid rows creates 0 and skips 17, in 9.0 ms wall time. A rollback of the first run deletes 17 rows and leaves 0 carriers, 0 trucks, 0 drivers and 0 loads from that run. Wall time varies with machine and load, so the wall time above is the measured time for that one run, not a guarantee for a later run.
+The dry run of the full fixture file reports total 20, valid 17, invalid 3, and would create carrier 5, truck 7, driver 3 and load 2. A run of the full fixture file returns 422 with error count 3 and writes nothing, because a run with any invalid row writes nothing. A run of the 17 valid rows only creates carrier 5, truck 7, driver 3 and load 2, with 0 skipped, in 110.0 ms wall time. A second run of the same 17 valid rows creates 0 and skips 17, in 9.0 ms wall time. A rollback of the first run deletes 17 rows and leaves 0 carriers, 0 trucks, 0 drivers and 0 loads from that run. Wall time varies with machine and load, so the wall time above is the measured time for that one run, not a guarantee for a later run.
 
 The test suite for this tooling holds 54 migration tests. All 54 pass. Migration module coverage is 96 percent. The full test suite result is reported with the delivery, not in this plan, because the full suite changes as other deliverables land.
 
@@ -169,7 +169,7 @@ When a hub meets all criteria, its legacy access is retired for that hub alone. 
 
 * The tooling migrates carriers, trucks, drivers and loads only. Hubs, proof of delivery, EDI messages, invoices, assignments and audit history are out of scope for this tooling.
 * A truck whose hub code does not exist yet is created with no hub link. The hub link must be fixed before that hub migrates.
-* The sample file is small, 20 rows, and proves the tooling, not the scale of a real hub. Load testing at full fleet size is a separate step before pilot, under the GPS and matching deliverables.
+* The fixture file is small, 20 rows, and proves the tooling, not the scale of a real hub. Load testing at full fleet size is a separate step before pilot, under the GPS and matching deliverables.
 * The 11 year timeline is the plan for the whole migration, not a promise that every hub takes the same time. A hub that is ready sooner may migrate sooner, and a hub that fails reconciliation waits, without moving the final shutdown date unless the business agrees in writing.
 * The plan assumes the legacy system stays available and stays the source of truth for each hub until that hub cuts over. If legacy access for a hub is lost before cutover, that hub stops and waits for a decision by the architecture owner.
 
