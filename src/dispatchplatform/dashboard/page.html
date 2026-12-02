@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispatch Platform</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #FAF9F6; color: #1F2937; font-family: Arial, Helvetica, sans-serif; }
+header { background: #FFFFFF; border-bottom: 1px solid #E5E0D8; padding: 18px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+header h1 { margin: 0; font-size: 26px; }
+.badge { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: bold; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 24px; }
+.card { background: #FFFFFF; border: 1px solid #E5E0D8; border-radius: 10px; padding: 16px; }
+.card .label { color: #6B7280; font-size: 13px; margin-bottom: 6px; }
+.card .value { font-size: 30px; font-weight: bold; }
+section { background: #FFFFFF; border: 1px solid #E5E0D8; border-radius: 10px; padding: 18px; margin-bottom: 24px; }
+section h2 { margin: 0 0 8px 0; font-size: 19px; }
+.note { color: #6B7280; font-size: 13px; margin: 0 0 12px 0; }
+canvas { width: 100%; height: 420px; background: #F3EFE8; border: 1px solid #E5E0D8; border-radius: 8px; display: block; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #E5E0D8; }
+th { color: #6B7280; font-weight: bold; }
+ul { margin: 0; padding-left: 20px; }
+li { margin-bottom: 6px; }
+footer { color: #6B7280; font-size: 13px; text-align: center; padding: 16px; }
+#login { max-width: 360px; margin: 40px auto; }
+#login label { display: block; margin: 12px 0 4px 0; font-size: 14px; }
+#login input { width: 100%; padding: 10px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 15px; }
+#login button { margin-top: 16px; width: 100%; padding: 11px; background: #1F2937; color: #FFFFFF; border: 0; border-radius: 6px; font-size: 15px; cursor: pointer; }
+#loginError { color: #B91C1C; font-size: 14px; margin-top: 10px; }
+.hidden { display: none; }
+@media (max-width: 700px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+<h1>Dispatch Platform</h1>
+<span class="badge">Simulated data</span>
+</header>
+<main>
+<div id="login">
+<h2>Sign in</h2>
+<p class="note">Sign in to view the dashboard. Use a dispatcher or admin account.</p>
+<form id="loginForm">
+<label for="username">Username</label>
+<input id="username" name="username" type="text" autocomplete="username" required>
+<label for="password">Password</label>
+<input id="password" name="password" type="password" autocomplete="current-password" required>
+<button type="submit">Sign in</button>
+</form>
+<p id="loginError"></p>
+</div>
+<div id="dashboard" class="hidden">
+<div class="cards">
+<div class="card"><div class="label">Fleet size</div><div class="value" id="fleetSize">0</div></div>
+<div class="card"><div class="label">Open loads</div><div class="value" id="openLoads">0</div></div>
+<div class="card"><div class="label">In transit</div><div class="value" id="inTransit">0</div></div>
+<div class="card"><div class="label">Unmatched loads</div><div class="value" id="unmatchedLoads">0</div></div>
+<div class="card"><div class="label">Stale GPS</div><div class="value" id="staleGps">0</div></div>
+</div>
+<section>
+<h2>Schematic map</h2>
+<p class="note">Hubs are plotted from their real coordinates. Trucks are simulated and shown as dots. The map is a schematic drawing, not a street map.</p>
+<canvas id="mapCanvas" width="1000" height="420"></canvas>
+<p class="note" id="mapNote">Loading map.</p>
+</section>
+<section>
+<h2>Load board</h2>
+<p class="note">Newest loads first. The board refreshes every 5 seconds.</p>
+<table>
+<thead><tr><th>Reference</th><th>Origin</th><th>Destination</th><th>Lane</th><th>Status</th><th>Carrier</th><th>Driver</th></tr></thead>
+<tbody id="loadRows"><tr><td colspan="7">Loading loads.</td></tr></tbody>
+</table>
+</section>
+<section>
+<h2>Alerts</h2>
+<ul id="alertList"><li>Loading alerts.</li></ul>
+</section>
+<section>
+<h2>Recent activity</h2>
+<ul id="auditList"><li>Loading activity.</li></ul>
+</section>
+</div>
+</main>
+<footer>Data is live from the API and refreshes every 5 seconds. Trucks are simulated and labelled simulated.</footer>
+<script>
+var token = localStorage.getItem("dispatch_token");
+var loginBox = document.getElementById("login");
+var dashBox = document.getElementById("dashboard");
+var mapData = null;
+function showDashboard() {
+  loginBox.classList.add("hidden");
+  dashBox.classList.remove("hidden");
+  refreshAll();
+  setInterval(refreshAll, 5000);
+}
+function authHeaders() {
+  return { "Authorization": "Bearer " + token };
+}
+function refreshAll() {
+  fetch("/dashboard/summary", { headers: authHeaders() })
+    .then(function (r) { return r.json(); })
+    .then(updateSummary)
+    .catch(function () {});
+  fetch("/dashboard/map", { headers: authHeaders() })
+    .then(function (r) { return r.json(); })
+    .then(function (data) { mapData = data; drawMap(data); updateAlerts(data); })
+    .catch(function () {});
+  fetch("/dashboard/loads?limit=100", { headers: authHeaders() })
+    .then(function (r) { return r.json(); })
+    .then(updateLoads)
+    .catch(function () {});
+}
+function updateSummary(data) {
+  document.getElementById("fleetSize").textContent = data.fleet_size;
+  document.getElementById("openLoads").textContent = data.open_loads;
+  document.getElementById("inTransit").textContent = data.in_transit_loads;
+  document.getElementById("unmatchedLoads").textContent = data.unmatched_loads;
+  document.getElementById("staleGps").textContent = data.stale_gps_count;
+  var list = document.getElementById("auditList");
+  list.innerHTML = "";
+  if (!data.recent_audit || data.recent_audit.length === 0) {
+    list.innerHTML = "<li>No recent activity.</li>";
+    return;
+  }
+  data.recent_audit.forEach(function (row) {
+    var item = document.createElement("li");
+    var who = row.user ? row.user : "system";
+    var when = row.time ? new Date(row.time).toLocaleString() : "";
+    item.textContent = row.action + " on " + row.resource + " by " + who + " at " + when;
+    list.appendChild(item);
+  });
+}
+function project(lat, lng, bounds, width, height) {
+  var x = (lng - bounds.minLng) / (bounds.maxLng - bounds.minLng) * (width - 80) + 40;
+  var y = height - 40 - (lat - bounds.minLat) / (bounds.maxLat - bounds.minLat) * (height - 80);
+  return [x, y];
+}
+function drawMap(data) {
+  var canvas = document.getElementById("mapCanvas");
+  var ctx = canvas.getContext("2d");
+  var width = canvas.width;
+  var height = canvas.height;
+  ctx.clearRect(0, 0, width, height);
+  if (!data.hubs || data.hubs.length === 0) {
+    document.getElementById("mapNote").textContent = "No hubs to show.";
+    return;
+  }
+  var lats = data.hubs.map(function (h) { return h.lat; });
+  var lngs = data.hubs.map(function (h) { return h.lng; });
+  var bounds = {
+    minLat: Math.min.apply(null, lats) - 0.5,
+    maxLat: Math.max.apply(null, lats) + 0.5,
+    minLng: Math.min.apply(null, lngs) - 0.5,
+    maxLng: Math.max.apply(null, lngs) + 0.5
+  };
+  (data.trucks || []).forEach(function (truck) {
+    if (truck.lat === null || truck.lng === null) { return; }
+    var p = project(truck.lat, truck.lng, bounds, width, height);
+    ctx.beginPath();
+    ctx.arc(p[0], p[1], 3, 0, 2 * Math.PI);
+    ctx.fillStyle = "#2563EB";
+    ctx.fill();
+  });
+  data.hubs.forEach(function (hub) {
+    var p = project(hub.lat, hub.lng, bounds, width, height);
+    ctx.beginPath();
+    ctx.arc(p[0], p[1], 8, 0, 2 * Math.PI);
+    ctx.fillStyle = "#B91C1C";
+    ctx.fill();
+    ctx.fillStyle = "#1F2937";
+    ctx.font = "bold 14px Arial";
+    ctx.fillText(hub.code + " " + hub.name, p[0] + 12, p[1] + 5);
+  });
+  var shown = (data.trucks || []).length;
+  var note = shown + " simulated trucks shown. " + data.hubs.length + " hubs shown.";
+  if (data.fallback_hubs) { note += " Hub coordinates are fallback coordinates."; }
+  document.getElementById("mapNote").textContent = note;
+}
+function updateAlerts(data) {
+  var list = document.getElementById("alertList");
+  list.innerHTML = "";
+  var stale = 0;
+  var cutoff = Date.now() - 5 * 60 * 1000;
+  (data.trucks || []).forEach(function (truck) {
+    if (!truck.last_update || new Date(truck.last_update).getTime() < cutoff) { stale += 1; }
+  });
+  if (stale > 0) {
+    var item = document.createElement("li");
+    item.textContent = stale + " simulated trucks have stale GPS.";
+    list.appendChild(item);
+  }
+  if (stale === 0) {
+    var ok = document.createElement("li");
+    ok.textContent = "No stale GPS trucks in the trucks shown on the map.";
+    list.appendChild(ok);
+  }
+}
+function updateLoads(data) {
+  var body = document.getElementById("loadRows");
+  body.innerHTML = "";
+  var rows = data.loads || data.list || [];
+  if (rows.length === 0) {
+    body.innerHTML = "<tr><td colspan=\"7\">No loads to show.</td></tr>";
+    return;
+  }
+  rows.forEach(function (load) {
+    var tr = document.createElement("tr");
+    var cells = [load.reference, load.origin, load.destination, load.lane, load.status, load.carrier || "", load.driver || ""];
+    cells.forEach(function (value) {
+      var td = document.createElement("td");
+      td.textContent = value;
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+  var unmatched = rows.filter(function (load) { return load.status === "posted" && !load.carrier; }).length;
+  if (unmatched > 0) {
+    var list = document.getElementById("alertList");
+    var item = document.createElement("li");
+    item.textContent = unmatched + " posted loads on this page have no carrier yet.";
+    list.appendChild(item);
+  }
+}
+document.getElementById("loginForm").addEventListener("submit", function (event) {
+  event.preventDefault();
+  var username = document.getElementById("username").value;
+  var password = document.getElementById("password").value;
+  var form = new URLSearchParams();
+  form.append("username", username);
+  form.append("password", password);
+  fetch("/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: form.toString()
+  })
+    .then(function (r) {
+      if (!r.ok) { throw new Error("Sign in failed"); }
+      return r.json();
+    })
+    .then(function (data) {
+      token = data.access_token;
+      localStorage.setItem("dispatch_token", token);
+      showDashboard();
+    })
+    .catch(function () {
+      document.getElementById("loginError").textContent = "Sign in failed. Check the username and password.";
+    });
+});
+if (token) { showDashboard(); }
+</script>
+</body>
+</html>

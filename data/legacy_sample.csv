@@ -1,0 +1,22 @@
+# SAMPLE DATA FOR TESTING ONLY. Not real legacy data. Use this file to test migration tooling only.
+legacy_id,record_type,unit_number,carrier_mc,hub_code,status,name,mc_number,lanes,capacity_trucks,rate_per_mile,compliance_status,reference,origin,destination,lane,weight_lbs,rate_usd,phone,truck_unit
+L001,carrier,,,,,Sample Carrier 01,MC100001,CHI-DAL; DAL-HOU,12,2.45,compliant,,,,,,,,
+L002,carrier,,,,,Sample Carrier 02,MC100002,CHI-STL; STL-KCY,8,2.60,compliant,,,,,,,,
+L003,carrier,,,,,Sample Carrier 03,MC100003,DAL-HOU; HOU-ATL,15,2.30,compliant,,,,,,,,
+L004,carrier,,,,,Sample Carrier 04,MC100004,CHI-DAL,6,2.75,review,,,,,,,,
+L005,carrier,,,,,Sample Carrier 05,MC100005,ATL-CHA; CHA-CLT,10,2.50,compliant,,,,,,,,
+L006,truck,SCT1001,MC100001,JOL,available,,,,,,,,,,,,,,
+L007,truck,SCT1002,MC100001,JOL,available,,,,,,,,,,,,,,
+L008,truck,SCT1003,MC100002,JOL,on_load,,,,,,,,,,,,,,
+L009,truck,SCT1004,MC100002,JOL,available,,,,,,,,,,,,,,
+L010,truck,SCT1005,MC100003,JOL,maintenance,,,,,,,,,,,,,,
+L011,truck,SCT1006,MC100003,JOL,available,,,,,,,,,,,,,,
+L012,truck,SCT1007,MC100004,JOL,available,,,,,,,,,,,,,,
+L007,truck,SCT1008,MC100004,JOL,available,,,,,,,,,,,,,,
+L014,driver,,MC100001,,available,Sample Driver 01,,,,,,,,,,,,+13125550101,SCT1001
+L015,driver,,MC100002,,on_load,Sample Driver 02,,,,,,,,,,,,+13125550102,SCT1003
+L016,driver,,MC100003,,available,Sample Driver 03,,,,,,,,,,,,+13125550103,SCT1005
+L017,driver,,MC100004,,available,Sample Driver 04,,,,,,,,,,,,,SCT1007
+L018,load,,,,posted,,,,,,,SAMPLE-LD-001,"Chicago, IL","Dallas, TX",CHI-DAL,20000,1500.00,,
+L019,load,,,,posted,,,,,,,SAMPLE-LD-002,"Dallas, TX","Houston, TX",DAL-HOU,18000,1200.00,,
+L020,load,,,,posted,,,,,,,SAMPLE-LD-003,"Chicago, IL","St Louis, MO",CHI-STL,-500,900.00,,
