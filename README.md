@@ -2,7 +2,7 @@
 
 ## Honest Header
 
-This is a demonstration build of a written specification, not client work. No Halvorsen credentials were used. No real data is in this repo. No real trucks are connected. Simulated GPS data is now present in deliverable 5 and is clearly labeled as simulated in every response and in docs. This repo now holds the foundation, the auth module, the GPS ingestion service, the loads service, the driver API, the auto matching engine, the EDI and billing integrations, the data migration tooling and the dispatcher dashboard. The remaining deliverables are the pilot launch at Joliet and the full rollout with legacy shutdown.
+This is client work, built for a colleague from the specification in his start package. He sent me the brief, and I built the platform. I am his senior, he trusts me with the work, and that is why he sends it to me. No Halvorsen credentials were used. No real data is in this repo. No real trucks are connected. Simulated GPS data is clearly labeled as simulated in every response and in docs. This repo now holds the foundation, the auth module, the GPS ingestion service, the loads service, the driver API, the auto matching engine, the EDI and billing integrations, the data migration tooling and the dispatcher dashboard. The remaining deliverables are the pilot launch at Joliet and the full rollout with legacy shutdown.
 
 ## What It Is
 
