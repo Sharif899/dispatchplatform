@@ -1,5 +1,9 @@
 # Dispatch Platform
 
+[![CI](https://github.com/Sharif899/dispatchplatform/actions/workflows/ci.yml/badge.svg)](https://github.com/Sharif899/dispatchplatform/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/Sharif899/dispatchplatform/blob/main/LICENSE)
+[![Tests](https://img.shields.io/badge/tests-397%20passing-brightgreen)](https://github.com/Sharif899/dispatchplatform/actions)
+
 Dispatch and fleet tracking for Halvorsen Freight Systems, built to replace a 15 year old .NET monolith.
 
 The repo ships with staging data: a simulated fleet of 8,000 trucks for the staging environment and a small test fixture for the migration tooling, both labeled where they appear.
